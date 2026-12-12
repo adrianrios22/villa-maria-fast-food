@@ -1221,6 +1221,21 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
 .hero .hero-contenido{padding:24px 0;}
 .hero .hero-foto img{height:auto;width:125%;max-height:none;transform:translateX(-4%);}
 }
+
+/* V6: composición original de El Escondite: portada fotográfica de ancho completo. */
+.hero{min-height:570px;height:auto;display:flex;align-items:center;overflow:hidden;background:#050505;background-image:linear-gradient(90deg,#050505 10%,#050505e8 34%,transparent 70%),url('./imagenes/hero-original.webp');background-size:cover,auto 100%;background-position:center,right center;background-repeat:no-repeat;}
+.hero>.contenedor{display:block;min-height:0;width:min(92%,1200px);padding:0;}
+.hero .hero-contenido{max-width:600px;padding:65px 0;}
+.hero h1{font-size:clamp(45px,7vw,94px);line-height:1;letter-spacing:-1px;}
+@media(max-width:720px){
+.hero{min-height:520px;height:auto;align-items:flex-start;background-image:linear-gradient(180deg,#050505 0%,#050505 19%,#050505b0 33%,transparent 55%),url('./imagenes/hero-original.webp');background-size:cover,100% auto;background-position:center,center bottom;background-repeat:no-repeat;}
+.hero>.contenedor{display:block;min-height:0;width:92%;padding:0;}
+.hero .hero-contenido{max-width:100%;padding:28px 0 260px;}
+.hero h1{font-size:clamp(36px,9.6vw,60px);line-height:1;max-width:100%;margin-bottom:12px;}
+.hero p.hero-texto-movil{max-width:80%;font-size:15px;line-height:1.45;margin-bottom:15px;}
+.hero p.hero-texto-movil br{display:block;}
+.hero-botones a{min-height:42px;padding:0 16px;}
+}
 </style>
 </head>
 
@@ -1303,8 +1318,6 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
           </div>
 
         </div>
-
-      <div class="hero-foto"><img src="./imagenes/hero-original.webp" alt="Hamburguesa artesanal de Villa María" width="1229" height="1241" fetchpriority="high"></div>
       </div>
 
     </section>
