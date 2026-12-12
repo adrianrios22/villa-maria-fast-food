@@ -1175,6 +1175,32 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
 .plato-texto p{font-size:12px;}
 }
 
+
+/* V3: portada fotográfica limpia y contornos luminosos transparentes. */
+.hero{background:#050505;min-height:570px;height:auto;align-items:center;isolation:isolate;}
+.hero::before,.hero::after{display:none!important;content:none!important;}
+.hero>.contenedor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;position:relative;padding:0;}
+.hero .hero-contenido{max-width:none;min-width:0;padding:45px 0;position:relative;z-index:2;}
+.hero .hero-foto{width:100%;min-width:0;display:flex;align-items:center;justify-content:center;}
+.hero .hero-foto img{width:100%;max-height:540px;object-fit:contain;display:block;mix-blend-mode:lighten;}
+.hero h1{max-width:100%;font-size:clamp(45px,5.9vw,80px);line-height:1.02;letter-spacing:-1px;}
+.hero h1::after{display:none;}
+.hero p.hero-texto-escritorio{max-width:100%;}
+.hero-botones a,.pestana-menu.activa,.elegir-plato,.sumar-plato,.boton-finalizar,.ver-carrito-movil,.enviar-pedido{position:relative;isolation:isolate;background:rgba(8,8,8,.54)!important;color:#fff!important;border:1px solid transparent!important;box-shadow:none!important;animation:none!important;}
+.pestana-menu.activa,.elegir-plato,.plato-item.seleccionado .elegir-plato{color:#ffa52e!important;}
+.hero-botones a::before,.pestana-menu.activa::before,.elegir-plato::before,.sumar-plato::before,.boton-finalizar::before,.ver-carrito-movil::before,.enviar-pedido::before{content:'';position:absolute;inset:-1px;pointer-events:none;border-radius:inherit;padding:2px;background:conic-gradient(from var(--angulo-borde),#ad5500 0deg,#d76c00 140deg,#ff8c00 215deg,#ffe0a1 265deg,#ff9d20 300deg,#ad5500 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;animation:recorrido-naranja 2.8s linear infinite;}
+@media(max-width:720px){
+.hero{min-height:520px;height:auto;align-items:center;background:#050505;}
+.hero>.contenedor{grid-template-columns:minmax(0,48%) minmax(0,52%);gap:0;width:94%;}
+.hero .hero-contenido{max-width:none;padding:32px 0;}
+.hero h1{font-size:clamp(25px,6.8vw,49px);line-height:1.05;letter-spacing:-.5px;margin-bottom:14px;}
+.hero p.hero-texto-movil{max-width:100%;font-size:clamp(12px,3.2vw,16px);line-height:1.4;margin-bottom:20px;}
+.hero p.hero-texto-movil br{display:none;}
+.hero .hero-foto img{width:100%;max-height:490px;object-fit:contain;}
+.hero-botones a{min-height:42px;padding:0 13px;font-size:14px;}
+}
+@media(prefers-reduced-motion:reduce){.hero-botones a::before,.pestana-menu.activa::before,.elegir-plato::before,.sumar-plato::before,.boton-finalizar::before,.ver-carrito-movil::before,.enviar-pedido::before{animation:none;}}
+
 </style>
 </head>
 
@@ -1258,6 +1284,7 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
 
         </div>
 
+      <div class="hero-foto"><img src="./imagenes/hero-original.webp" alt="Hamburguesa artesanal de Villa María" width="1229" height="1241" fetchpriority="high"></div>
       </div>
 
     </section>
