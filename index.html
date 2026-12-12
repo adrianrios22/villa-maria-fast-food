@@ -1213,6 +1213,14 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
 .hero .hero-foto img{width:132%;max-width:none;max-height:none;flex-shrink:0;transform:translateX(-4%);object-fit:contain;}
 .hero-botones a{min-height:42px;}
 }
+/* V5: impedir altura intrínseca fija de la fotografía. */
+.hero .hero-foto img{height:auto;aspect-ratio:auto;display:block;}
+@media(max-width:720px){
+.hero{min-height:0;height:auto;}
+.hero>.contenedor{min-height:clamp(270px,76vw,440px);grid-template-columns:minmax(0,45%) minmax(0,55%);}
+.hero .hero-contenido{padding:24px 0;}
+.hero .hero-foto img{height:auto;width:125%;max-height:none;transform:translateX(-4%);}
+}
 </style>
 </head>
 
