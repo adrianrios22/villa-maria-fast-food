@@ -1236,6 +1236,11 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
 .hero p.hero-texto-movil br{display:block;}
 .hero-botones a{min-height:42px;padding:0 16px;}
 }
+
+/* V8: carta continua, sin modificar las tarjetas ni los botones. */
+.grupo-menu-corrido{padding:0;margin:0 0 28px;scroll-margin-top:12px;min-width:0;}
+.grupo-menu-corrido:last-child{margin-bottom:0;}
+.titulo-categoria-corrida{font-family:Oswald,"Barlow Condensed",Impact,sans-serif;font-size:clamp(23px,5vw,34px);line-height:1.2;text-transform:uppercase;color:#fff;text-shadow:0 2px 5px #000,0 0 12px #000;margin:0 0 14px;padding:0 4px;letter-spacing:.3px;}
 </style>
 </head>
 
@@ -2051,13 +2056,18 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
     buscador.addEventListener("keydown", evento => {
       if (evento.key === "Enter") document.getElementById("menu").scrollIntoView();
     });
-    [...new Set(PRODUCTOS.map(p=>p.categoria))].forEach(cat=>{
+    const categoriasMenu = [...new Set(PRODUCTOS.map(p=>p.categoria))];
+    const idCategoria = cat => `categoria-menu-${categoriasMenu.indexOf(cat)}`;
+    categoriasMenu.forEach(cat=>{
       const boton=document.createElement("button");
       boton.type="button";boton.className="pestana-menu";
       boton.textContent=`${ICONOS[cat]||"🍽️"}  ${cat}`;
       boton.dataset.categoria=cat;
       boton.addEventListener("click",()=>{
-        categoriaActual=cat;buscador.value="";elegido=null;renderizarMenu();
+        categoriaActual=cat;
+        if(buscador.value){buscador.value="";elegido=null;renderizarMenu();}
+        else actualizarPestanas();
+        document.getElementById(idCategoria(cat))?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
       });
       contenedorPestanas.append(boton);
     });
@@ -2065,19 +2075,27 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
     /* ========================================================
        PLATOS 3D - CLIC LEVANTA TARJETA Y MUESTRA DESCRIPCIÓN
        ======================================================== */
-    function renderizarMenu() {
+    function actualizarPestanas() {
       const consulta = normalizar(buscador.value.trim());
       contenedorPestanas.querySelectorAll("button").forEach(b=>{
         const activo=!consulta && b.dataset.categoria===categoriaActual;
         b.classList.toggle("activa",activo);
         b.setAttribute("aria-pressed",String(activo));
       });
+      }
+    function renderizarMenu() {
+      const consulta = normalizar(buscador.value.trim());
+      actualizarPestanas();
       contenedorProductos.replaceChildren();
-      const visibles = PRODUCTOS.filter(p => consulta
-        ? normalizar(`${p.nombre} ${p.categoria} ${p.descripcion}`).includes(consulta)
-        : p.categoria === categoriaActual);
+      const visibles = PRODUCTOS.filter(p => !consulta || normalizar(`${p.nombre} ${p.categoria} ${p.descripcion}`).includes(consulta));
       if (!visibles.length) contenedorProductos.textContent = "No encontramos platos para esa búsqueda.";
-      visibles.forEach(p=>{
+      categoriasMenu.forEach(cat=>{
+        const platos=visibles.filter(p=>p.categoria===cat);
+        if(!platos.length)return;
+        const grupo=document.createElement("section");grupo.className="grupo-menu-corrido";grupo.id=idCategoria(cat);
+        const encabezado=document.createElement("h3");encabezado.className="titulo-categoria-corrida";encabezado.textContent=cat;
+        grupo.append(encabezado);contenedorProductos.append(grupo);
+        platos.forEach(p=>{
         const tarjeta=document.createElement("article");
         tarjeta.className="plato-item"+(elegido===p.id?" seleccionado":"");
         const fila=document.createElement("div");fila.className="plato-linea";
@@ -2108,7 +2126,8 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
           setTimeout(()=>{elegido=null;renderizarMenu();},450);
         });
         filaAcciones.append(indicacion,agregar);detalles.append(label,filaAcciones);tarjeta.append(detalles);
-        contenedorProductos.append(tarjeta);
+        grupo.append(tarjeta);
+        });
       });
     }
 
