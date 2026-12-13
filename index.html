@@ -1521,7 +1521,8 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
   <!-- ======================================================
        VENTANA GLASS - DATOS DEL PEDIDO
        ====================================================== -->
-  <div class="capa-pedido" id="capaPedido">
+  <div class="capa-pedido" id="capaModalidad"><div class="ventana-pedido" role="dialog" aria-modal="true" aria-label="Tipo de pedido"><div class="ventana-titulo"><h2>¿Cómo deseas pedir?</h2><button type="button" class="cerrar-ventana" id="cerrarModalidad" aria-label="Cerrar">×</button></div><p id="avisoModalidad" style="margin-bottom:16px"></p><button type="button" class="boton boton-finalizar" id="opcionMesa" style="margin-bottom:12px">🍽️ Pedir en mesa</button><button type="button" class="boton boton-finalizar" id="opcionDomicilio">🛵 Pedir a domicilio</button></div></div>
+<div class="capa-pedido" id="capaPedido">
     <div class="ventana-pedido" role="dialog" aria-modal="true" aria-label="Finalizar tu pedido">
       <div class="ventana-titulo"><h2>🛒 Finalizar pedido</h2><button type="button" class="cerrar-ventana" id="cerrarPedido" aria-label="Cerrar">×</button></div>
       <p id="resumenVentana" style="color:#ddd;font-size:14px"></p>
@@ -1544,7 +1545,12 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
      Número conservado del sistema original del archivo recibido.
      ======================================================== */
   (() => {
-    const WHATSAPP = "573233444922"; // Número de Villa María Fast Food, con indicativo y sin espacios.
+    const WHATSAPP = "573233444922";
+    const WHATSAPP_MESAS = WHATSAPP;
+    const paramsMesa = new URLSearchParams(location.search);
+    const pisoQR = paramsMesa.get("piso"), mesaQR = paramsMesa.get("mesa") || "";
+    const mesaValida = /^[1-9]$/.test(mesaQR) && (pisoQR === "segundo-piso" || (pisoQR === "primer-piso" && Number(mesaQR)<=4));
+    const pisoNombre = pisoQR === "primer-piso" ? "Primer piso" : "Segundo piso"; // Número de Villa María Fast Food, con indicativo y sin espacios.
     const RESTAURANTE = "VILLA MARÍA FAST FOOD";
 
     /* ========================================================
@@ -2161,9 +2167,25 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
        FINALIZAR PEDIDO Y ENVIAR A WHATSAPP
        ======================================================== */
     const capa=document.getElementById("capaPedido");
+    const modalidad=document.getElementById("capaModalidad");
+    const cerrarModalidad=()=>modalidad.classList.remove("abierta");
+    document.getElementById("cerrarModalidad").onclick=cerrarModalidad;
+    modalidad.addEventListener("click",e=>{if(e.target===modalidad)cerrarModalidad();});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrarModalidad();});
+    document.getElementById("opcionDomicilio").onclick=()=>{cerrarModalidad();capa.classList.add("abierta");document.getElementById("cerrarPedido").focus();};
+    document.getElementById("opcionMesa").onclick=()=>{
+      if(!mesaValida){document.getElementById("avisoModalidad").textContent="Escanea el QR de tu mesa para identificar el piso y número.";return;}
+      if(!carrito.size)return;
+      let total=0;const lineas=[];
+      carrito.forEach(item=>{const p=PRODUCTOS.find(x=>x.id===item.id);if(!p)return;const subtotal=p.precio*item.cantidad;total+=subtotal;lineas.push(`${item.cantidad} x ${p.nombre}: ${formato(subtotal)}${item.nota?"\n   Nota: "+item.nota:""}`);});
+      const mensaje=[`🍔 *NUEVO PEDIDO EN MESA - ${RESTAURANTE}*`,`*Piso:* ${pisoNombre}`,`*Mesa:* ${mesaQR}`,"","*PRODUCTOS*",...lineas,"",`*Total:* ${formato(total)}`,"Por favor confirma el pedido."].join("\n");
+      cerrarModalidad();window.location.href=`https://wa.me/${WHATSAPP_MESAS}?text=${encodeURIComponent(mensaje)}`;
+    };
+    if(mesaValida){const aviso=document.createElement("p");aviso.textContent=`🍽️ ${pisoNombre} · Mesa ${mesaQR} — Identificada automáticamente. Elige tus platos y pulsa Pedir en mesa al continuar.`;aviso.style.cssText="padding:12px;border:1px solid var(--principal);border-radius:12px;background:#111;color:#fff;margin-top:12px";document.querySelector(".menu-cabecera").append(aviso);}
+
     const abrir=()=>{
       if(!carrito.size){alert("Agrega un producto antes de continuar.");return;}
-      actualizarCarrito();capa.classList.add("abierta");document.getElementById("cerrarPedido").focus();
+      actualizarCarrito();modalidad.classList.add("abierta");document.getElementById("avisoModalidad").textContent=mesaValida?`${pisoNombre} · Mesa ${mesaQR} identificada automáticamente.`:"Para pedir en mesa, escanea el QR correspondiente.";document.getElementById("opcionMesa").focus();
     };
     const cerrar=()=>capa.classList.remove("abierta");
     document.getElementById("botonFinalizar").addEventListener("click",abrir);
