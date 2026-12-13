@@ -1238,9 +1238,13 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
 }
 
 /* V8: carta continua, sin modificar las tarjetas ni los botones. */
-.grupo-menu-corrido{padding:0;margin:0 0 28px;scroll-margin-top:12px;min-width:0;}
+.grupo-menu-corrido{padding:0;margin:0 0 28px;scroll-margin-top:12px;min-width:0;display:block;visibility:visible;}
 .grupo-menu-corrido:last-child{margin-bottom:0;}
 .titulo-categoria-corrida{font-family:Oswald,"Barlow Condensed",Impact,sans-serif;font-size:clamp(23px,5vw,34px);line-height:1.2;text-transform:uppercase;color:#fff;text-shadow:0 2px 5px #000,0 0 12px #000;margin:0 0 14px;padding:0 4px;letter-spacing:.3px;}
+
+/* V9: todas las categorías permanecen visibles; navegación por anclas. */
+#listaProductos > .grupo-menu-corrido {display:block;visibility:visible; height:auto; overflow:visible;}
+#listaProductos {height:auto;max-height:none;overflow:visible;}
 </style>
 </head>
 
@@ -1412,6 +1416,7 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
     <section class="menu-esencial" id="menu">
       <div class="contenedor">
         <div class="cabecera-seccion menu-cabecera"><h2 class="titulo-seccion">Nuestro <span>menú</span></h2></div>
+        <p style="color:#eee;font-size:14px;margin:0 0 12px">Desliza para ver toda la carta o pulsa una categoría para ir directamente a ella.</p>
         <div class="categorias-pestanas" id="categorias" aria-label="Categorías de productos"></div>
         <div class="menu-distribucion">
           <div class="lista-productos" id="listaProductos" aria-live="polite"></div>
@@ -2037,7 +2042,7 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
     const ICONOS = {"Hamburguesas": "🍔", "Hot Dogs": "🌭", "Bandejas": "🍽️", "Pizzadillas": "🍕", "Parrilla y más": "🥩", "French Fries": "🍟", "Salchipapas": "🍟", "Un poco de México": "🌮", "Sopas": "🥣", "Adicionales": "🧀", "Bebidas": "🥤"};
     const formato = valor => "$" + Number(valor).toLocaleString("es-CO");
     const carrito = new Map();
-    let categoriaActual = "Hamburguesas";
+    let categoriaActual = null;
     let elegido = null;
 
     /* ========================================================
@@ -2069,6 +2074,7 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
         else actualizarPestanas();
         document.getElementById(idCategoria(cat))?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
       });
+      boton.setAttribute("aria-controls",idCategoria(cat));
       contenedorPestanas.append(boton);
     });
 
@@ -2087,12 +2093,12 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
       const consulta = normalizar(buscador.value.trim());
       actualizarPestanas();
       contenedorProductos.replaceChildren();
-      const visibles = PRODUCTOS.filter(p => !consulta || normalizar(`${p.nombre} ${p.categoria} ${p.descripcion}`).includes(consulta));
+      const visibles = consulta ? PRODUCTOS.filter(p => normalizar(`${p.nombre} ${p.categoria} ${p.descripcion}`).includes(consulta)) : PRODUCTOS;
       if (!visibles.length) contenedorProductos.textContent = "No encontramos platos para esa búsqueda.";
       categoriasMenu.forEach(cat=>{
         const platos=visibles.filter(p=>p.categoria===cat);
         if(!platos.length)return;
-        const grupo=document.createElement("section");grupo.className="grupo-menu-corrido";grupo.id=idCategoria(cat);
+        const grupo=document.createElement("div");grupo.className="grupo-menu-corrido";grupo.id=idCategoria(cat);
         const encabezado=document.createElement("h3");encabezado.className="titulo-categoria-corrida";encabezado.textContent=cat;
         grupo.append(encabezado);contenedorProductos.append(grupo);
         platos.forEach(p=>{
