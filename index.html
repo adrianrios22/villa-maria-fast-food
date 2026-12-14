@@ -1556,7 +1556,7 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
      ======================================================== */
   (() => {
     const WHATSAPP = "573233444922";
-    const WHATSAPP_MESAS = WHATSAPP;
+    const WHATSAPP_MESAS = "573105525194";
     const paramsMesa = new URLSearchParams(location.search);
     const pisoQR = paramsMesa.get("piso"), mesaQR = paramsMesa.get("mesa") || "";
     const mesaValida = /^[1-9]$/.test(mesaQR) && (pisoQR === "segundo-piso" || (pisoQR === "primer-piso" && Number(mesaQR)<=4));
