@@ -1306,14 +1306,8 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
           <!-- CAMBIAR TEXTO PRINCIPAL -->
 
           <h1>
-            El sabor que enciende<br><span>tus antojos.</span>
+            Si es rico,<br><span>es de Villa María</span>
           </h1>
-
-
-          <p class="hero-texto-escritorio">
-            Hamburguesas, parrilla y antojos con el auténtico estilo de Villa María.
-          </p>
-          <p class="hero-texto-movil">Hamburguesas, parrilla y antojos <br>con el estilo de Villa María.</p>
 
 
           <div class="hero-botones">
@@ -1531,11 +1525,11 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
   <!-- ======================================================
        VENTANA GLASS - DATOS DEL PEDIDO
        ====================================================== -->
-  <div class="capa-pedido" id="capaModalidad"><div class="ventana-pedido" role="dialog" aria-modal="true" aria-label="Tipo de pedido"><div class="ventana-titulo"><h2>¿Cómo deseas pedir?</h2><button type="button" class="cerrar-ventana" id="cerrarModalidad" aria-label="Cerrar">×</button></div><p id="avisoModalidad" style="margin-bottom:16px"></p><button type="button" class="boton boton-finalizar" id="opcionMesa" style="margin-bottom:12px">🍽️ Pedir en mesa</button><button type="button" class="boton boton-finalizar" id="opcionDomicilio">🛵 Pedir a domicilio</button></div></div>
+  <div class="capa-pedido" id="capaModalidad"><div class="ventana-pedido" role="dialog" aria-modal="true" aria-label="Tipo de pedido"><div class="ventana-titulo"><h2>¿Cómo deseas pedir?</h2><button type="button" class="cerrar-ventana" id="cerrarModalidad" aria-label="Cerrar">×</button></div><p id="avisoModalidad" style="margin-bottom:16px"></p><button type="button" class="boton boton-finalizar" id="opcionMesa" style="margin-bottom:12px">🍽️ Pedir en mesa</button><button type="button" class="boton boton-finalizar" id="opcionDomicilio" style="margin-bottom:12px">🛵 Pedir a domicilio</button><button type="button" class="boton boton-finalizar" id="opcionRecoger">🥡 Recoger en el local / Para llevar</button></div></div>
 <div class="capa-pedido" id="capaPedido">
     <div class="ventana-pedido" role="dialog" aria-modal="true" aria-label="Finalizar tu pedido">
       <div class="ventana-titulo"><h2>🛒 Finalizar pedido</h2><button type="button" class="cerrar-ventana" id="cerrarPedido" aria-label="Cerrar">×</button></div>
-      <p id="resumenVentana" style="color:#ddd;font-size:14px"></p>
+      <p id="resumenVentana" style="color:#ddd;font-size:14px"></p><div id="resumenEmpaques" hidden style="margin:10px 0;padding:12px;border:1px solid var(--principal);border-radius:10px;color:#fff;font-size:14px;white-space:pre-line" aria-live="polite"></div>
       <form id="formularioPedido">
         <label class="pedido-campo">Nombre completo *<input name="nombre" required maxlength="100" autocomplete="name"></label>
         <label class="pedido-campo">Teléfono *<input name="telefono" type="tel" required maxlength="25" autocomplete="tel"></label>
@@ -1544,7 +1538,7 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
         <label class="pedido-campo">Medio de pago *<select name="pago" required><option value="">Seleccionar</option><option>Efectivo</option><option>Transferencia</option><option>Datáfono (consultar)</option></select></label>
         <label class="pedido-campo">Observaciones generales<textarea name="notas" rows="2" maxlength="300" placeholder="Indicaciones para todo el pedido"></textarea></label>
         <button type="submit" class="enviar-pedido">✅ Pedir por WhatsApp</button>
-        <p class="aviso-pedido">Se abrirá WhatsApp con el pedido listo. Debes pulsar Enviar para confirmarlo con el restaurante. Domicilio gratis según la carta.</p>
+        <p class="aviso-pedido">Se abrirá WhatsApp con el pedido listo. Debes pulsar Enviar para confirmarlo con el restaurante.</p>
       </form>
     </div>
   </div>
@@ -1892,20 +1886,6 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
     "precio": 16000
   },
   {
-    "id": "villa-47",
-    "categoria": "Sopas",
-    "nombre": "Sopa del día",
-    "descripcion": "Preparación casera exclusivamente los domingos.",
-    "precio": 12000
-  },
-  {
-    "id": "villa-48",
-    "categoria": "Sopas",
-    "nombre": "Sopa del día con arroz y aguacate",
-    "descripcion": "Preparación casera exclusivamente los domingos, con arroz y aguacate.",
-    "precio": 14000
-  },
-  {
     "id": "villa-49",
     "categoria": "Adicionales",
     "nombre": "Patacones de la casa",
@@ -2039,9 +2019,25 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
     "precio": 7000
   }
 ];
-    const ICONOS = {"Hamburguesas": "🍔", "Hot Dogs": "🌭", "Bandejas": "🍽️", "Pizzadillas": "🍕", "Parrilla y más": "🥩", "French Fries": "🍟", "Salchipapas": "🍟", "Un poco de México": "🌮", "Sopas": "🥣", "Adicionales": "🧀", "Bebidas": "🥤"};
+    const ICONOS = {"Hamburguesas": "🍔", "Hot Dogs": "🌭", "Bandejas": "🍽️", "Pizzadillas": "🍕", "Parrilla y más": "🥩", "French Fries": "🍟", "Salchipapas": "🍟", "Un poco de México": "🌮", "Adicionales": "🧀", "Bebidas": "🥤"};
     const formato = valor => "$" + Number(valor).toLocaleString("es-CO");
     const carrito = new Map();
+    function tarifaEmpaque(p) {
+      if (p.categoria === "Hamburguesas" || /gaseosa|coca[ -]?cola|pepsi|sprite|postob[oó]n/i.test(p.nombre) && p.categoria === "Bebidas") return 0;
+      return /^pizza/i.test(p.categoria) ? 1500 : 600;
+    }
+    function calcularPedido(recoger) {
+      let subtotal=0, empaques=0, cantidad=0;
+      carrito.forEach(item=>{const p=PRODUCTOS.find(x=>x.id===item.id);if(!p)return;subtotal+=p.precio*item.cantidad;cantidad+=item.cantidad;if(recoger)empaques+=tarifaEmpaque(p)*item.cantidad;});
+      return {subtotal,empaques,cantidad,total:subtotal+empaques};
+    }
+    function actualizarResumenPedido() {
+      const recoger=document.getElementById("entregaPedido").value==="Recoger en el local";
+      const t=calcularPedido(recoger), panel=document.getElementById("resumenEmpaques");
+      document.getElementById("resumenVentana").textContent=`${t.cantidad} producto(s) · Subtotal ${formato(t.subtotal)}`;
+      panel.hidden=!recoger;
+      panel.textContent=`Empaques: ${formato(t.empaques)}\nTotal a pagar: ${formato(t.total)}`;
+    }
     let categoriaActual = null;
     let elegido = null;
 
@@ -2171,7 +2167,7 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
       document.getElementById("insigniaMovil").textContent=cantidad;
       document.getElementById("palabraProductosMovil").textContent=cantidad===1?"producto":"productos";
       document.getElementById("totalMovil").textContent=formato(total);
-      document.getElementById("resumenVentana").textContent=`${cantidad} producto(s) · Subtotal ${formato(total)}`;
+      actualizarResumenPedido();
     }
 
     /* ========================================================
@@ -2197,7 +2193,9 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
     document.getElementById("cerrarModalidad").onclick=cerrarModalidad;
     modalidad.addEventListener("click",e=>{if(e.target===modalidad)cerrarModalidad();});
     document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrarModalidad();});
-    document.getElementById("opcionDomicilio").onclick=()=>{cerrarModalidad();capa.classList.add("abierta");document.getElementById("cerrarPedido").focus();};
+    function abrirEntrega(tipo){cerrarModalidad();entrega.value=tipo;sincronizarEntrega();capa.classList.add("abierta");document.getElementById("cerrarPedido").focus();}
+    document.getElementById("opcionDomicilio").onclick=()=>abrirEntrega("Domicilio");
+    document.getElementById("opcionRecoger").onclick=()=>abrirEntrega("Recoger en el local");
     document.getElementById("opcionMesa").onclick=()=>{
       if(!mesaValida){document.getElementById("avisoModalidad").textContent="Escanea el QR de tu mesa para identificar el piso y número.";return;}
       if(!carrito.size)return;
@@ -2221,7 +2219,8 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
     capa.addEventListener("click",e=>{if(e.target===capa)cerrar()});
     document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
     const entrega=document.getElementById("entregaPedido"),direccion=document.getElementById("direccionPedido"),campo=document.getElementById("campoDireccion");
-    entrega.addEventListener("change",()=>{const domicilio=entrega.value==="Domicilio";campo.hidden=!domicilio;direccion.required=domicilio;});
+    function sincronizarEntrega(){const domicilio=entrega.value==="Domicilio";campo.hidden=!domicilio;direccion.required=domicilio;actualizarResumenPedido();}
+    entrega.addEventListener("change",sincronizarEntrega);
     document.getElementById("formularioPedido").addEventListener("submit",e=>{
       e.preventDefault();if(!WHATSAPP){alert("El WhatsApp del restaurante está pendiente de configurar.");return;}if(!carrito.size){alert("El carrito está vacío.");return;}
       const d=new FormData(e.currentTarget),lineas=[];let total=0;
@@ -2230,7 +2229,7 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
         const subtotal=p.precio*item.cantidad;total+=subtotal;
         lineas.push(`${item.cantidad} x ${p.nombre}: ${formato(subtotal)}${item.nota?`\n   Nota: ${item.nota}`:""}`);
       });
-      const mensaje=[`🍔 *NUEVO PEDIDO - ${RESTAURANTE}*`,"","*PRODUCTOS*",...lineas,"",`*Subtotal:* ${formato(total)}`,"*Domicilio:* Gratis (si aplica)","",`*Nombre:* ${d.get("nombre")}`,`*Teléfono:* ${d.get("telefono")}`,`*Entrega:* ${d.get("entrega")}`,...(d.get("entrega")==="Domicilio"?[`*Dirección:* ${d.get("direccion")}`]:[]),`*Pago:* ${d.get("pago")}`,`*Observaciones:* ${d.get("notas")||"Ninguna"}`,"","Por favor confirma disponibilidad y total final. ¡Gracias!"].join("\n");
+      const mensaje=[`🍔 *NUEVO PEDIDO - ${RESTAURANTE}*`,"","*PRODUCTOS*",...lineas,"",`*Subtotal:* ${formato(total)}`,...(d.get("entrega")==="Recoger en el local"?[`*Empaques:* ${formato(calcularPedido(true).empaques)}`,`*Total a pagar:* ${formato(calcularPedido(true).total)}`]:["*Domicilio:* Gratis (si aplica)",`*Total a pagar:* ${formato(total)}`]),"",`*Nombre:* ${d.get("nombre")}`,`*Teléfono:* ${d.get("telefono")}`,`*Entrega:* ${d.get("entrega")}`,...(d.get("entrega")==="Domicilio"?[`*Dirección:* ${d.get("direccion")}`]:[]),`*Pago:* ${d.get("pago")}`,`*Observaciones:* ${d.get("notas")||"Ninguna"}`,"","Por favor confirma disponibilidad y total final. ¡Gracias!"].join("\n");
       window.location.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
     });
     const enlaceContacto=document.querySelector(".whatsapp-flotante");
