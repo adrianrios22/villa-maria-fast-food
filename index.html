@@ -2017,13 +2017,22 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
     "nombre": "Licuado de limón",
     "descripcion": "",
     "precio": 7000
-  }
+  },
+{"id": "villa-coca-1", "categoria": "Productos Coca-Cola", "nombre": "Coca-Cola 250 ml", "descripcion": "Solo consumo en el local", "precio": 2200, "soloMesa": true},
+{"id": "villa-coca-2", "categoria": "Productos Coca-Cola", "nombre": "Coca-Cola 350 ml", "descripcion": "Solo consumo en el local", "precio": 3000, "soloMesa": true},
+{"id": "villa-coca-3", "categoria": "Productos Coca-Cola", "nombre": "Coca-Cola 400 ml", "descripcion": "", "precio": 3500, "soloMesa": false},
+{"id": "villa-coca-4", "categoria": "Productos Coca-Cola", "nombre": "Coca-Cola 1.5 L", "descripcion": "", "precio": 7000, "soloMesa": false},
+{"id": "villa-coca-5", "categoria": "Productos Coca-Cola", "nombre": "Coca-Cola 3 L", "descripcion": "", "precio": 12000, "soloMesa": false},
+{"id": "villa-coca-6", "categoria": "Productos Coca-Cola", "nombre": "Fuze Tea", "descripcion": "", "precio": 3600, "soloMesa": false},
+{"id": "villa-coca-7", "categoria": "Productos Coca-Cola", "nombre": "Agua saborizada", "descripcion": "", "precio": 3500, "soloMesa": false},
+{"id": "villa-coca-8", "categoria": "Productos Coca-Cola", "nombre": "Agua natural", "descripcion": "", "precio": 2500, "soloMesa": false},
+{"id": "villa-coca-9", "categoria": "Productos Coca-Cola", "nombre": "Agua con gas", "descripcion": "", "precio": 3000, "soloMesa": false}
 ];
-    const ICONOS = {"Hamburguesas": "🍔", "Hot Dogs": "🌭", "Bandejas": "🍽️", "Pizzadillas": "🍕", "Parrilla y más": "🥩", "French Fries": "🍟", "Salchipapas": "🍟", "Un poco de México": "🌮", "Adicionales": "🧀", "Bebidas": "🥤"};
+    const ICONOS = {"Hamburguesas": "🍔", "Hot Dogs": "🌭", "Bandejas": "🍽️", "Pizzadillas": "🍕", "Parrilla y más": "🥩", "French Fries": "🍟", "Salchipapas": "🍟", "Un poco de México": "🌮", "Adicionales": "🧀", "Bebidas": "🥤", "Productos Coca-Cola": "🥤"};
     const formato = valor => "$" + Number(valor).toLocaleString("es-CO");
     const carrito = new Map();
     function tarifaEmpaque(p) {
-      if (p.categoria === "Hamburguesas" || /gaseosa|coca[ -]?cola|pepsi|sprite|postob[oó]n/i.test(p.nombre) && p.categoria === "Bebidas") return 0;
+      if (p.categoria === "Productos Coca-Cola" || p.categoria === "Hamburguesas" || /gaseosa|coca[ -]?cola|pepsi|sprite|postob[oó]n/i.test(p.nombre) && p.categoria === "Bebidas") return 0;
       return /^pizza/i.test(p.categoria) ? 1500 : 600;
     }
     function calcularPedido(recoger) {
@@ -2193,7 +2202,9 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
     document.getElementById("cerrarModalidad").onclick=cerrarModalidad;
     modalidad.addEventListener("click",e=>{if(e.target===modalidad)cerrarModalidad();});
     document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrarModalidad();});
-    function abrirEntrega(tipo){cerrarModalidad();entrega.value=tipo;sincronizarEntrega();capa.classList.add("abierta");document.getElementById("cerrarPedido").focus();}
+    function productosSoloMesa(){return [...new Set([...carrito.values()].map(item=>PRODUCTOS.find(p=>p.id===item.id)).filter(p=>p?.soloMesa).map(p=>p.nombre))];}
+    function validarEntregaExterna(){const nombres=productosSoloMesa();if(!nombres.length)return true;const aviso="Estos productos son exclusivos para consumo en mesa: "+nombres.join(", ")+". Retíralos del carrito para solicitar domicilio o recoger en el local.";document.getElementById("avisoModalidad").textContent=aviso;alert(aviso);return false;}
+    function abrirEntrega(tipo){if(!validarEntregaExterna())return;cerrarModalidad();entrega.value=tipo;sincronizarEntrega();capa.classList.add("abierta");document.getElementById("cerrarPedido").focus();}
     document.getElementById("opcionDomicilio").onclick=()=>abrirEntrega("Domicilio");
     document.getElementById("opcionRecoger").onclick=()=>abrirEntrega("Recoger en el local");
     document.getElementById("opcionMesa").onclick=()=>{
@@ -2223,6 +2234,7 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
     entrega.addEventListener("change",sincronizarEntrega);
     document.getElementById("formularioPedido").addEventListener("submit",e=>{
       e.preventDefault();if(!WHATSAPP){alert("El WhatsApp del restaurante está pendiente de configurar.");return;}if(!carrito.size){alert("El carrito está vacío.");return;}
+      if(!validarEntregaExterna())return;
       const d=new FormData(e.currentTarget),lineas=[];let total=0;
       carrito.forEach(item=>{
         const p=PRODUCTOS.find(x=>x.id===item.id);if(!p)return;
