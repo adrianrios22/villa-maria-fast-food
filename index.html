@@ -1245,7 +1245,20 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
 /* V9: todas las categorías permanecen visibles; navegación por anclas. */
 #listaProductos > .grupo-menu-corrido {display:block;visibility:visible; height:auto; overflow:visible;}
 #listaProductos {height:auto;max-height:none;overflow:visible;}
-</style>
+/* Estado de servicio y desglose de empaques */
+    .estado-servicio-fila{display:flex;justify-content:flex-end;align-items:center;gap:9px;padding:0 0 7px;font-size:11px;color:#ccc;line-height:1.3}
+    .estado-servicio{display:inline-flex;align-items:center;gap:7px;border:1px solid currentColor;border-radius:999px;padding:4px 10px;font-weight:800;background:#101010b0;color:#ff6868;white-space:nowrap}
+    .estado-servicio.abierto{color:#55ef91}.estado-led{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor;animation:estado-pulso 2s ease-in-out infinite}
+    @keyframes estado-pulso{50%{opacity:.55;box-shadow:0 0 3px currentColor}}
+    @media(prefers-reduced-motion:reduce){.estado-led{animation:none}}
+    .plato-texto .tarifa-empaque{display:block;color:#ddd;font-size:11px;margin-top:5px;line-height:1.4}
+    .item-carrito .tarifa-empaque{color:#ddd;margin-top:4px}
+    .estimacion-empaque{padding:9px 0;color:#ddd;font-size:12px;line-height:1.5;border-bottom:1px solid #444;margin-bottom:8px}
+    .estimacion-empaque strong{color:var(--principal-claro)}
+    html{scroll-padding-top:120px}.carrito-lateral{top:120px;max-height:calc(100vh - 136px)}
+    @media(max-width:720px){.carrito-lateral{max-height:none}.estado-servicio-fila{justify-content:flex-end}}
+    #resumenEmpaques[hidden],#estimacionEmpaque[hidden]{display:none!important}
+  </style>
 </head>
 
 
@@ -1279,6 +1292,7 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
 
     </div>
 
+    <div class="contenedor estado-servicio-fila"><span>12:00 p. m. – 10:00 p. m.</span><span id="estadoServicio" class="estado-servicio" role="status"><span class="estado-led" aria-hidden="true"></span><span id="textoEstadoServicio">Consultando horario</span></span></div>
   </header>
 
 
@@ -1410,7 +1424,7 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
     <section class="menu-esencial" id="menu">
       <div class="contenedor">
         <div class="cabecera-seccion menu-cabecera"><h2 class="titulo-seccion">Nuestro <span>menú</span></h2></div>
-        <p style="color:#eee;font-size:14px;margin:0 0 12px">Desliza para ver toda la carta o pulsa una categoría para ir directamente a ella.</p>
+        <p style="color:#eee;font-size:14px;margin:0 0 12px">Desliza para ver toda la carta o pulsa una categoría para ir directamente a ella.</p><p style="color:#ddd;font-size:13px;margin-bottom:12px">Para llevar: hamburguesas sin cobro de empaque, pizzadillas $1.500 y demás platos $600 por unidad. Bebidas embotelladas sin cobro.</p>
         <div class="categorias-pestanas" id="categorias" aria-label="Categorías de productos"></div>
         <div class="menu-distribucion">
           <div class="lista-productos" id="listaProductos" aria-live="polite"></div>
@@ -1422,7 +1436,7 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
             <div id="listaCarrito" class="carrito-productos"><p class="carrito-vacio">Aún no has elegido productos.</p></div>
             <div class="carrito-pie">
               <div class="carrito-subtotal"><span>Subtotal</span><strong id="totalCarrito">$0</strong></div>
-              <p class="carrito-nota">Domicilio gratis según la carta.</p>
+              <div id="estimacionEmpaque" class="estimacion-empaque" hidden></div><p class="carrito-nota">Domicilio gratis según la carta. Los empaques se cobran al recoger / pedir para llevar.</p>
               <button class="boton boton-finalizar" id="botonFinalizar" type="button">Continuar pedido →</button>
             </div>
           </aside>
@@ -2040,12 +2054,20 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
       carrito.forEach(item=>{const p=PRODUCTOS.find(x=>x.id===item.id);if(!p)return;subtotal+=p.precio*item.cantidad;cantidad+=item.cantidad;if(recoger)empaques+=tarifaEmpaque(p)*item.cantidad;});
       return {subtotal,empaques,cantidad,total:subtotal+empaques};
     }
+    function detalleEmpaques() {
+      const lineas=[];
+      carrito.forEach(item=>{const p=PRODUCTOS.find(x=>x.id===item.id);if(!p)return;
+        const tarifa=tarifaEmpaque(p);
+        lineas.push(`${item.cantidad} x ${p.nombre} (${p.categoria}): ${tarifa ? formato(tarifa)+" c/u = "+formato(tarifa*item.cantidad) : "$0 (sin cobro)"}`);
+      });
+      return lineas;
+    }
     function actualizarResumenPedido() {
       const recoger=document.getElementById("entregaPedido").value==="Recoger en el local";
       const t=calcularPedido(recoger), panel=document.getElementById("resumenEmpaques");
       document.getElementById("resumenVentana").textContent=`${t.cantidad} producto(s) · Subtotal ${formato(t.subtotal)}`;
       panel.hidden=!recoger;
-      panel.textContent=`Empaques: ${formato(t.empaques)}\nTotal a pagar: ${formato(t.total)}`;
+      panel.textContent=["EMPAQUES PARA LLEVAR",...detalleEmpaques(),"",`Total empaques: ${formato(t.empaques)}`,`Total a pagar: ${formato(t.total)}`].join("\n");
     }
     let categoriaActual = null;
     let elegido = null;
@@ -2113,7 +2135,9 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
         const texto=document.createElement("div");texto.className="plato-texto";
         const titulo=document.createElement("h3");titulo.textContent=p.nombre;
         const receta=document.createElement("p");receta.textContent=p.descripcion;
-        texto.append(titulo,receta);
+        const empaque=document.createElement("small");empaque.className="tarifa-empaque";
+        empaque.textContent=p.soloMesa?"Solo consumo en mesa":`Para llevar: ${tarifaEmpaque(p)?"empaque +"+formato(tarifaEmpaque(p))+" c/u":"empaque sin cobro"}`;
+        texto.append(titulo,receta,empaque);
         const acciones=document.createElement("div");acciones.className="plato-acciones";
         const precio=document.createElement("span");precio.className="plato-precio";precio.textContent=formato(p.precio);
         const elegir=document.createElement("button");elegir.className="elegir-plato";elegir.type="button";
@@ -2166,7 +2190,10 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
         const menos=document.createElement("button");menos.type="button";menos.textContent="−";menos.setAttribute("aria-label",`Quitar ${p.nombre}`);menos.onclick=()=>modificar(key,-1);
         const numero=document.createElement("span");numero.textContent=item.cantidad;
         const mas=document.createElement("button");mas.type="button";mas.textContent="+";mas.setAttribute("aria-label",`Agregar otro ${p.nombre}`);mas.onclick=()=>modificar(key,1);
-        controles.append(menos,numero,mas);izquierda.append(nombre,nota,controles);
+        controles.append(menos,numero,mas);izquierda.append(nombre,nota);
+        const empaque=document.createElement("small");empaque.className="tarifa-empaque";
+        empaque.textContent=p.soloMesa?"Solo consumo en mesa":`Para llevar: ${item.cantidad} × ${formato(tarifaEmpaque(p))} = ${formato(tarifaEmpaque(p)*item.cantidad)}`;
+        izquierda.append(empaque,controles);
         const subtotal=document.createElement("span");subtotal.className="subtotal-linea";subtotal.textContent=formato(p.precio*item.cantidad);
         fila.append(izquierda,subtotal);lista.append(fila);
       });
@@ -2176,6 +2203,13 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
       document.getElementById("insigniaMovil").textContent=cantidad;
       document.getElementById("palabraProductosMovil").textContent=cantidad===1?"producto":"productos";
       document.getElementById("totalMovil").textContent=formato(total);
+      const estimacion=document.getElementById("estimacionEmpaque"), t=calcularPedido(true);
+      estimacion.hidden=!cantidad;
+      estimacion.replaceChildren();
+      if(cantidad){
+        if([...carrito.values()].some(item=>PRODUCTOS.find(p=>p.id===item.id)?.soloMesa)){estimacion.textContent="Hay productos exclusivos para consumo en mesa.";}
+        else{estimacion.append(document.createTextNode(`Empaques si recoges: ${formato(t.empaques)}`),document.createElement("br"));const importe=document.createElement("strong");importe.textContent=`Total para llevar: ${formato(t.total)}`;estimacion.append(importe);}
+      }
       actualizarResumenPedido();
     }
 
@@ -2241,7 +2275,7 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
         const subtotal=p.precio*item.cantidad;total+=subtotal;
         lineas.push(`${item.cantidad} x ${p.nombre}: ${formato(subtotal)}${item.nota?`\n   Nota: ${item.nota}`:""}`);
       });
-      const mensaje=[`🍔 *NUEVO PEDIDO - ${RESTAURANTE}*`,"","*PRODUCTOS*",...lineas,"",`*Subtotal:* ${formato(total)}`,...(d.get("entrega")==="Recoger en el local"?[`*Empaques:* ${formato(calcularPedido(true).empaques)}`,`*Total a pagar:* ${formato(calcularPedido(true).total)}`]:["*Domicilio:* Gratis (si aplica)",`*Total a pagar:* ${formato(total)}`]),"",`*Nombre:* ${d.get("nombre")}`,`*Teléfono:* ${d.get("telefono")}`,`*Entrega:* ${d.get("entrega")}`,...(d.get("entrega")==="Domicilio"?[`*Dirección:* ${d.get("direccion")}`]:[]),`*Pago:* ${d.get("pago")}`,`*Observaciones:* ${d.get("notas")||"Ninguna"}`,"","Por favor confirma disponibilidad y total final. ¡Gracias!"].join("\n");
+      const mensaje=[`🍔 *NUEVO PEDIDO - ${RESTAURANTE}*`,"","*PRODUCTOS*",...lineas,"",`*Subtotal:* ${formato(total)}`,...(d.get("entrega")==="Recoger en el local"?["*EMPAQUES PARA LLEVAR*",...detalleEmpaques(),`*Total empaques:* ${formato(calcularPedido(true).empaques)}`,`*Total a pagar:* ${formato(calcularPedido(true).total)}`]:["*Domicilio:* Gratis (si aplica)",`*Total a pagar:* ${formato(total)}`]),"",`*Nombre:* ${d.get("nombre")}`,`*Teléfono:* ${d.get("telefono")}`,`*Entrega:* ${d.get("entrega")}`,...(d.get("entrega")==="Domicilio"?[`*Dirección:* ${d.get("direccion")}`]:[]),`*Pago:* ${d.get("pago")}`,`*Observaciones:* ${d.get("notas")||"Ninguna"}`,"","Por favor confirma disponibilidad y total final. ¡Gracias!"].join("\n");
       window.location.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
     });
     const enlaceContacto=document.querySelector(".whatsapp-flotante");
@@ -2256,6 +2290,14 @@ header .logo img,footer .logo img{width:76px;height:auto;object-fit:contain;bord
       document.body.classList.toggle('inicio-visible', entry.isIntersecting);
     });
     heroObserver.observe(document.getElementById('inicio'));
+  </script>
+  <script>
+  (()=>{
+    const reloj=new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'2-digit',hourCycle:'h23'});
+    const estado=document.getElementById('estadoServicio'), texto=document.getElementById('textoEstadoServicio');
+    function actualizarEstado(){const hora=Number(reloj.formatToParts(new Date()).find(p=>p.type==='hour').value);const abierto=hora>=12&&hora<22;estado.classList.toggle('abierto',abierto);const mensaje=abierto?'Abierto':'Cerrado';if(texto.textContent!==mensaje)texto.textContent=mensaje;}
+    actualizarEstado();setInterval(actualizarEstado,1000);document.addEventListener('visibilitychange',actualizarEstado);
+  })();
   </script>
 </body>
 </html>
